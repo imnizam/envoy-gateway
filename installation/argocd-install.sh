@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install Argo CD into the current kubectl context, then log the argocd CLI in.
-# Run this first, then ./eg-gitops-app.sh to deploy Envoy Gateway through Argo CD.
+# Run this first, then ./eg-gitops-install.sh to deploy Envoy Gateway through Argo CD.
 #
 # Usage:
 #   ./argocd-install.sh                      # install + port-forward + CLI login
@@ -137,6 +137,6 @@ cat <<EOF
     kubectl -n ${ARGOCD_NAMESPACE} delete secret argocd-initial-admin-secret
 
 Next step - deploy Envoy Gateway through Argo CD:
-  ./eg-gitops-app.sh
+  ./eg-gitops-install.sh
   argocd app sync envoy-gateway-gitops
 EOF

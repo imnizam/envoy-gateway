@@ -1,0 +1,46 @@
+# Platform component for scenario 04: the Built On Envoy "composer" dynamic
+# module (contains the Coraza WAF filter), mounted into the Envoy pods and
+# registered in the EnvoyProxy allowlist.
+#
+# Enabled from scenarios/00-quickstart/kustomization.yaml:
+#   kubectl apply -k scenarios/00-quickstart
+#
+# The module image is mounted as a Kubernetes image volume (Kubernetes 1.35+).
+# composer 0.18.0 targets Envoy >= 1.39 (proxy: Envoy 1.40.2).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      group: gateway.envoyproxy.io
+      kind: EnvoyProxy
+      name: eg-proxy
+    patch: |-
+      - op: add
+        path: /spec/provider/kubernetes/envoyDeployment/pod/volumes/-
+        value:
+          name: composer
+          image:
+            reference: ghcr.io/tetratelabs/built-on-envoy/composer:0.18.0
+            pullPolicy: IfNotPresent
+      - op: add
+        path: /spec/provider/kubernetes/envoyDeployment/container/env/-
+        value:
+          # Required by Go-based dynamic modules such as composer
+          name: GODEBUG
+          value: cgocheck=0
+      - op: add
+        path: /spec/provider/kubernetes/envoyDeployment/container/volumeMounts/-
+        value:
+          name: composer
+          mountPath: /etc/envoy/dynamic-modules/composer
+          readOnly: true
+      - op: add
+        path: /spec/dynamicModules/-
+        value:
+          # Allowlist: EnvoyExtensionPolicies can only use modules listed here.
+          name: composer
+          source:
+            type: Local
+            local:
+              path: /etc/envoy/dynamic-modules/composer/libcomposer.so
+          doNotClose: true

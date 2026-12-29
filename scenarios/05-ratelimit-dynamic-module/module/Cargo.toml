@@ -1,0 +1,23 @@
+[package]
+name = "redis_ratelimit"
+version = "0.1.0"
+edition = "2021"
+description = "Envoy dynamic module: fixed-window rate limiting backed by Redis"
+license = "Apache-2.0"
+
+[lib]
+# Envoy loads the module as a C shared library (libredis_ratelimit.so).
+crate-type = ["cdylib"]
+
+[dependencies]
+# Envoy's Rust SDK at the exact Envoy version the proxy runs (ABI must match).
+# build.sh / Dockerfile sparse-checks it out into ./envoy at tag ENVOY_VERSION.
+envoy-proxy-dynamic-modules-rust-sdk = { path = "envoy/source/extensions/dynamic_modules/sdk/rust" }
+redis = { version = "0.27", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
